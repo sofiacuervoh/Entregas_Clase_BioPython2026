@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entregas Programación - Bio-Python</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --sidebar-bg: #161923;
+  --sidebar-border: #262b3a;
+  --accent: #6c8cff;
+  --accent-soft: rgba(108, 140, 255, 0.15);
+  --text: #e6e8ef;
+  --text-dim: #8b90a3;
+  --card-bg: #1b1f2b;
+  --card-border: #2a2f40;
+}
+ 
+* {
+  box-sizing: border-box;
+}
+ 
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+ 
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+ 
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+ 
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+ 
+.sidebar-title {
+  font-size: 1.05rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  padding: 24px 20px 16px;
+  margin: 0;
+  border-bottom: 1px solid var(--sidebar-border);
+}
+ 
+.sidebar-title span {
+  color: var(--accent);
+  font-weight: 700;
+}
+ 
+.tabs {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 2px;
+}
+ 
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+ 
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+ 
+.tab-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+ 
+.tab-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+ 
+.tab-btn:disabled:hover {
+  background: transparent;
+  color: var(--text-dim);
+}
+ 
+.tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+ 
+.tab-btn.active .tab-num {
+  background: var(--accent);
+  color: #0f1115;
+}
+ 
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 40px;
+}
+ 
+.panel {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+}
+ 
+.panel.active {
+  display: flex;
+}
+ 
+.panel-header {
+  margin-bottom: 20px;
+}
+ 
+.panel-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+}
+ 
+.panel-header p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+ 
+.pdf-wrapper {
+  flex: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: #20232e;
+  min-height: 0;
+}
+ 
+.pdf-wrapper embed,
+.pdf-wrapper iframe,
+.pdf-wrapper object {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+ 
+.pdf-fallback {
+  padding: 20px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+ 
+.pdf-fallback a {
+  color: var(--accent);
+}
+ 
+.empty-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 40px;
+}
+
+/* Estilos específicos para la introducción */
+.intro-content {
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.intro-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 40px 44px;
+  border: 1px solid var(--card-border);
+}
+
+.intro-card h2 {
+  font-size: 2rem;
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.intro-card .subtitle {
+  color: var(--accent);
+  font-size: 1.1rem;
+  margin-top: 0;
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+.intro-card .divider {
+  border: none;
+  border-top: 2px solid var(--card-border);
+  margin: 24px 0;
+}
+
+.intro-card .bio-text {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.intro-card .bio-text strong {
+  color: var(--accent);
+}
+
+.intro-card .highlight-box {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.intro-card .highlight-box p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+
+.intro-card .emoji-big {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 600px) {
+  .intro-card {
+    padding: 24px 20px;
+  }
+  .intro-card h2 {
+    font-size: 1.5rem;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1 class="sidebar-title">Entregas Programación<br><span>Bio-Python</span></h1>
+      <nav class="tabs" id="tabs"></nav>
+    </aside>
+ 
+    <main class="content" id="content"></main>
+  </div>
+ 
+  <script>
+    const TOTAL_ENTREGAS = 17;
+ 
+    const tabsEl = document.getElementById("tabs");
+    const contentEl = document.getElementById("content");
+ 
+    const pdfName = (n) => `EntregaSemana_${n}.pdf`;
+ 
+    function buildTabs() {
+      // Pestaña de introducción
+      const introBtn = document.createElement("button");
+      introBtn.className = "tab-btn active";
+      introBtn.dataset.tab = "intro";
+      introBtn.innerHTML = `<span class="tab-num">📖</span> Introducción`;
+      introBtn.addEventListener("click", () => activateTab("intro"));
+      tabsEl.appendChild(introBtn);
+
+      // Pestañas de entregas
+      for (let i = 1; i <= TOTAL_ENTREGAS; i++) {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn";
+        btn.dataset.tab = i;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="tab-num">${i}</span> Semana ${i}`;
+        btn.addEventListener("click", () => activateTab(i));
+        tabsEl.appendChild(btn);
+      }
+    }
+ 
+    function buildPanels() {
+      // Panel de introducción
+      const introPanel = document.createElement("section");
+      introPanel.className = "panel active";
+      introPanel.id = "panel-intro";
+      introPanel.innerHTML = `
+        <div class="intro-content">
+          <div class="intro-card">
+            <span class="emoji-big">🧬</span>
+            <h2>Hola, soy Sofía</h2>
+            <p class="subtitle">Estudiante de Biología · 2026-02</p>
+            <hr class="divider">
+            <div class="bio-text">
+              <p>
+                Bienvenido a mi espacio de entregas para la asignatura de 
+                <strong>Programación Bio-Python</strong>. 
+                Aquí encontrarás todas mis soluciones y ejercicios organizados 
+                por semana.
+              </p>
+              <p>
+                Soy una apasionada de la biología computacional y el análisis 
+                de datos genómicos. Me encanta explorar cómo la programación 
+                puede ayudarnos a entender mejor los sistemas vivos.
+              </p>
+              <div class="highlight-box">
+                <p>
+                  📍 <strong>Periodo:</strong> 2026-02<br>
+                  📚 <strong>Asignatura:</strong> Programación Bio-Python<br>
+                  🎯 <strong>Objetivo:</strong> Integrar herramientas 
+                  computacionales en el análisis biológico
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      contentEl.appendChild(introPanel);
+
+      // Paneles de entregas
+      for (let i = 1; i <= TOTAL_ENTREGAS; i++) {
+        const panel = document.createElement("section");
+        panel.className = "panel";
+        panel.id = `panel-${i}`;
+        panel.innerHTML = `
+          <div class="panel-header">
+            <h2>Semana ${i}</h2>
+            <p>Contenido pendiente por agregar</p>
+          </div>
+          <div class="empty-card">Aún no se ha añadido el archivo "${pdfName(i)}" para esta semana.</div>
+        `;
+        contentEl.appendChild(panel);
+      }
+    }
+ 
+    function renderPdf(n) {
+      const name = pdfName(n);
+      const panel = document.getElementById(`panel-${n}`);
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h2>Semana ${n}</h2>
+          <p>Visualización embebida: ${name}</p>
+        </div>
+        <div class="pdf-wrapper">
+          <embed src="${name}" type="application/pdf" />
+        </div>
+        <div class="pdf-fallback">
+          Si el PDF no se visualiza correctamente, puedes <a href="${name}" target="_blank" rel="noopener">abrirlo en una nueva pestaña</a>.
+        </div>
+      `;
+    }
+ 
+    function enableTab(n) {
+      const btn = tabsEl.querySelector(`.tab-btn[data-tab="${n}"]`);
+      if (btn) btn.disabled = false;
+    }
+ 
+    function fileExists(url) {
+      return new Promise((resolve) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = url;
+        link.onload = () => { link.remove(); resolve(true); };
+        link.onerror = () => { link.remove(); resolve(false); };
+        document.head.appendChild(link);
+      });
+    }
+ 
+    async function detectPdfs() {
+      const found = [];
+      await Promise.all(
+        Array.from({ length: TOTAL_ENTREGAS }, async (_, idx) => {
+          const n = idx + 1;
+          if (await fileExists(pdfName(n))) {
+            renderPdf(n);
+            enableTab(n);
+            found.push(n);
+          }
+        })
+      );
+      return found.sort((a, b) => a - b);
+    }
+ 
+    function activateTab(id) {
+      // Si es número, convertir a string para comparar
+      const targetId = String(id);
+      
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isActive = String(btn.dataset.tab) === targetId;
+        btn.classList.toggle("active", isActive);
+      });
+      
+      document.querySelectorAll(".panel").forEach((panel) => {
+        const panelId = panel.id.replace("panel-", "");
+        const isActive = panelId === targetId;
+        panel.classList.toggle("active", isActive);
+      });
+      
+      // No actualizar hash para la introducción
+      if (id !== "intro") {
+        window.location.hash = `semana-${id}`;
+      } else {
+        window.location.hash = "intro";
+      }
+    }
+ 
+    async function init() {
+      buildTabs();
+      buildPanels();
+ 
+      const found = await detectPdfs();
+ 
+      const hashMatch = window.location.hash.match(/semana-(\d+)/);
+      const fromHash = hashMatch ? Number(hashMatch[1]) : 0;
+ 
+      // Si hay hash de introducción o no hay hash, mostrar introducción
+      if (window.location.hash === "#intro" || !window.location.hash) {
+        activateTab("intro");
+      } else if (found.includes(fromHash)) {
+        activateTab(fromHash);
+      } else if (found.length > 0) {
+        activateTab(found[0]);
+      } else {
+        activateTab("intro");
+      }
+    }
+ 
+    init();
+  </script>
+</body>
+</html>
